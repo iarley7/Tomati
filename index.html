@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Anime Clone</title>
+    <style>
+        /* Estilos Globais e Tema Escuro */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121214;
+            color: #ffffff;
+            padding-bottom: 30px;
+        }
+
+        /* Cabeçalho */
+        header {
+            background-color: #1a1a1e;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ff3e3e;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            color: #ff3e3e;
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .search-box {
+            width: 90%;
+            max-width: 500px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #29292e;
+            color: white;
+            outline: none;
+        }
+
+        /* Container do Player de Vídeo */
+        .player-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+            display: none; /* Escondido até que um anime seja clicado */
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* Proporção 16:9 */
+            height: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .player-title {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #ff3e3e;
+        }
+
+        /* Grade de Animes */
+        .main-content {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff3e3e;
+            padding-left: 10px;
+        }
+
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        /* Cartão de Anime */
+        .anime-card {
+            background-color: #1a1a1e;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 62, 62, 0.3);
+        }
+
+        .anime-poster {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            background-color: #29292e;
+        }
+
+        .anime-info {
+            padding: 10px;
+        }
+
+        .anime-title {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .anime-ep {
+            font-size: 12px;
+            color: #a8a8b3;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍅 Tomato Clone</h1>
+        <input type="text" class="search-box" id="searchBar" placeholder="Pesquisar anime..." onkeyup="searchAnime()">
+    </header>
+
+    <div class="player-container" id="playerArea">
+        <h2 class="section-title">Assistindo Agora</h2>
+        <div class="video-wrapper">
+            <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+        </div>
+        <h3 class="player-title" id="currentPlayerTitle">Nome do Anime</h3>
+    </div>
+
+    <main class="main-content">
+        <h2 class="section-title">Animes Recentes</h2>
+        
+        <div class="anime-grid" id="animeGrid">
+            </div>
+    </main>
+
+    <script>
+        // Banco de dados simulado (Lista de Animes)
+        // DICA: Substitua os links do YouTube por links reais de embeds de vídeo se tiver.
+        const animeList = [
+            {
+                title: "Chainsaw Man",
+                episode: "Episódio 01",
+                poster: "https://images.alphacoders.com/128/1286691.png",
+                videoUrl: "https://www.youtube.com/embed/v4yLeNt-kCU" 
+            },
+            {
+                title: "Demon Slayer: Kimetsu no Yaiba",
+                episode: "Episódio 12",
+                poster: "https://images7.alphacoders.com/101/1012975.jpg",
+                videoUrl: "https://www.youtube.com/embed/VQGCKyvzIM4"
+            },
+            {
+                title: "One Piece",
+                episode: "Episódio 1100",
+                poster: "https://images5.alphacoders.com/132/1324151.jpeg",
+                videoUrl: "https://www.youtube.com/embed/l_98K4_6v0E"
+            },
+            {
+                title: "Jujutsu Kaisen",
+                episode: "Episódio 24",
+                poster: "https://images3.alphacoders.com/114/1149455.jpg",
+                videoUrl: "https://www.youtube.com/embed/4A_X-Dvd9jc"
+            },
+            {
+                title: "Attack on Titan",
+                episode: "Temporada Final",
+                poster: "https://images8.alphacoders.com/112/1127027.jpg",
+                videoUrl: "https://www.youtube.com/embed/MGRm4IzK1SQ"
+            }
+        ];
+
+        const animeGrid = document.getElementById('animeGrid');
+
+        // Função para carregar os animes na tela
+        function loadAnimes(animes) {
+            animeGrid.innerHTML = ""; // Limpa a grade
+            
+            if(animes.length === 0) {
+                animeGrid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#a8a8b3;'>Nenhum anime encontrado.</p>";
+                return;
+            }
+
+            animes.forEach((anime, index) => {
+                const card = document.createElement('div');
+                card.classList.add('anime-card');
+                // Passa o título real para a função de dar play
+                card.onclick = () => playAnime(anime.videoUrl, anime.title + " - " + anime.episode);
+
+                card.innerHTML = `
+                    <img class="anime-poster" src="${anime.poster}" alt="${anime.title}">
+                    <div class="anime-info">
+                        <div class="anime-title">${anime.title}</div>
+                        <div class="anime-ep">${anime.episode}</div>
+                    </div>
+                `;
+                animeGrid.appendChild(card);
+            });
+        }
+
+        // Função para dar Play no Anime
+        function playAnime(url, title) {
+            const playerArea = document.getElementById('playerArea');
+            const videoPlayer = document.getElementById('videoPlayer');
+            const playerTitle = document.getElementById('currentPlayerTitle');
+
+            videoPlayer.src = url;
+            playerTitle.innerText = title;
+            playerArea.style.display = "block"; // Mostra o player
+            
+            // Rola a tela suavemente até o player
+            playerArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Função de Busca
+        function searchAnime() {
+            const searchTerm = document.getElementById('searchBar').value.toLowerCase();
+            const filteredAnimes = animeList.filter(anime => 
+                anime.title.toLowerCase().includes(searchTerm)
+            );
+            loadAnimes(filteredAnimes);
+        }
+
+        // Inicializa o app carregando todos os animes
+        loadAnimes(animeList);
+    </script>
+</body>
+</html>
